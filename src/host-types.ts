@@ -96,6 +96,7 @@ type ModuleRuleSetValue =
   | ModuleTagsDefinition
   | ModuleSizeDefinition
   | ModuleRecordLimitDefinition
+  | readonly string[]
   | boolean
   | string
   | undefined;
@@ -109,6 +110,8 @@ export type ModuleRuleSet = {
   $tags?: ModuleTagsDefinition;
   $recordLimit?: ModuleRecordLimitDefinition;
   $immutable?: boolean;
+  $publishable?: true;
+  $publicAudience?: readonly string[];
   $delivery?: ModuleDeliveryStrategy;
   $squash?: boolean;
   [key: string]: ModuleRuleSetValue;
