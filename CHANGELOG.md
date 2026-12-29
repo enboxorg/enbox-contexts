@@ -1,5 +1,11 @@
 # @enbox/contexts
 
+## 0.1.2
+
+### Patch Changes
+
+- [#7](https://github.com/enboxorg/enbox-contexts/pull/7) [`3fb0021`](https://github.com/enboxorg/enbox-contexts/commit/3fb00212286fbe2b09baca36393b6e6bc241a00a) Thanks [@LiranCohen](https://github.com/LiranCohen)! - Add `$publishable` and `$publicAudience` (including `readonly string[]` in `ModuleRuleSetValue`) to structural `ModuleRuleSet` host types for `@enbox/dwn-sdk-js@0.5.2` / `@enbox/api@0.6.104` compatibility.
+
 ## 0.1.1
 
 ### Patch Changes
