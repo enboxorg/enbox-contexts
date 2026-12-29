@@ -1,5 +1,6 @@
 import type { Enbox } from '@enbox/api';
 import { defineModule, recordCodecs } from '@enbox/api';
+import type { ModuleRuleSet } from '../src/host-types.js';
 import type {
   ContextRecordsApi,
   ContextRolePath,
@@ -9,6 +10,7 @@ import type {
   ModuleAttachmentPaths,
   ModuleContextAttachmentPath,
   ModuleDefinition,
+  ModulePaths,
   RecordCodec,
   TypedModule,
 } from '../src/index.js';
@@ -229,6 +231,52 @@ const RealApiComments = defineModule({
   dependencies: { ws: RealApiWorkspace },
 });
 
+const RealApiPublishable = defineModule({
+  definition: {
+    module: 'https://example.com/modules/api-interop/publishable/v1',
+    published: true,
+    types: {
+      doc: { dataFormats: ['application/json'], encryptionRequired: true },
+      section: { dataFormats: ['application/json'], encryptionRequired: true },
+      member: { dataFormats: ['application/json'] },
+    },
+    structure: {
+      doc: {
+        $publishable: true,
+        $publicAudience: ['section'],
+        $actions: [{ role: 'doc/member', can: ['read'] }],
+        section: {
+          $actions: [{ role: 'doc/member', can: ['create', 'read'] }],
+        },
+        member: { $role: true },
+      },
+    },
+  },
+  codecs: {
+    doc: recordCodecs.json<{ title: string }>(),
+    section: recordCodecs.json<{ body: string }>(),
+    member: recordCodecs.json<{ handle: string }>(),
+  },
+});
+
+const _publishableDefinition: ModuleDefinition = RealApiPublishable.definition;
+const _publishableRuleSet: ModuleRuleSet = RealApiPublishable.definition.structure.doc;
+const _invalidPublishableRuleSet: ModuleRuleSet = {
+  // @ts-expect-error $publishable only permits `true`
+  $publishable: false,
+};
+void [_publishableDefinition, _publishableRuleSet, _invalidPublishableRuleSet];
+
+export type _PublishableRuleSetProps = [
+  Expect<Equal<ModuleRuleSet['$publishable'], true | undefined>>,
+  Expect<Equal<ModuleRuleSet['$publicAudience'], readonly string[] | undefined>>,
+];
+export type _PublishablePaths = Expect<
+  Equal<ModulePaths<typeof RealApiPublishable.definition>, 'doc' | 'doc/section' | 'doc/member'>
+>;
+export type _PublishableRoots = Expect<Equal<ContextRootPath<typeof RealApiPublishable.definition>, 'doc'>>;
+export type _PublishableRoles = Expect<Equal<ContextRolesAtPath<typeof RealApiPublishable.definition, 'doc'>, 'doc/member'>>;
+
 export async function verifyPublishedEnboxApiInterop(enbox: Enbox): Promise<void> {
   const hostCheck: EnboxHost = enbox;
   void hostCheck;
@@ -240,4 +288,8 @@ export async function verifyPublishedEnboxApiInterop(enbox: Enbox): Promise<void
   const pathCheck: 'doc' = comments.path;
   void pathCheck;
   await comments.records.create('doc/comment', { parentContextId: 'ws1/doc1', data: { text: 'LGTM' } });
+
+  const publishableContexts = bindContexts(enbox, defineContextModule(RealApiPublishable));
+  const publishable = await publishableContexts.open('doc', 'doc1');
+  await publishable.records.create('doc/section', { data: { body: 'Public summary' } });
 }
