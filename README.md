@@ -104,7 +104,6 @@ const liveView = await realtime.records.observe('page/live', {
 
 ```ts
 const NotebookStore = defineStore({
-  name: 'notebooks',
   modules: {
     notebooks: NotebookModule,
     notebookContexts: NotebookContextsModule,
