@@ -1,5 +1,11 @@
 # @enbox/contexts
 
+## 0.1.3
+
+### Patch Changes
+
+- [#10](https://github.com/enboxorg/enbox-contexts/pull/10) [`ea1d03c`](https://github.com/enboxorg/enbox-contexts/commit/ea1d03c1bf33a8562e381d60d7a5baf5e2b06c66) Thanks [@LiranCohen](https://github.com/LiranCohen)! - Update README usage examples (`#9`) and verify compatibility against `@enbox/api@0.6.108`.
+
 ## 0.1.2
 
 ### Patch Changes
