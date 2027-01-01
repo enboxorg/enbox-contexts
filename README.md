@@ -68,7 +68,7 @@ export const NotebookModule = defineModule({
 export const NotebookContextsModule = defineContextModule(NotebookModule);
 ```
 
-Register both `NotebookModule` and `NotebookContextsModule` in `defineApplicationManifest({ modules: [NotebookModule, NotebookContextsModule] })` or `defineStore({ modules: { notebooks: NotebookModule, notebookContexts: NotebookContextsModule } })` so wallet grants remain isolated per application.
+Register both `NotebookModule` and `NotebookContextsModule` in `defineApplicationManifest({ modules: [NotebookModule, NotebookContextsModule] })` or in a `defineStore` definition with its `create` callback (see step 3 below) so wallet grants remain isolated per application.
 
 ### 2. Share and follow contexts (including composed extensions)
 
@@ -103,8 +103,9 @@ const liveView = await realtime.records.observe('page/live', {
 ### 3. Observe inside `defineStore`
 
 ```ts
+import { defineStore } from '@enbox/browser';
+
 const NotebookStore = defineStore({
-  name: 'notebooks',
   modules: {
     notebooks: NotebookModule,
     notebookContexts: NotebookContextsModule,
